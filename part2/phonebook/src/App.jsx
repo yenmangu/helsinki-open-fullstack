@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Filter from './components/Filter.jsx';
 import ContactForm from './components/ContactsForm.jsx';
 import Contacts from './components/Contacts.jsx';
-import axios from 'axios';
+import contactService from './services/contacts.js';
 
 const App = () => {
 	const [persons, setPersons] = useState([]);
@@ -11,17 +11,15 @@ const App = () => {
 		number: ''
 	});
 
-	const hook = () => {
-		console.log('effect');
-
-		axios.get('http://localhost:3001/persons').then(response => {
-			console.log('promise fullfilled');
-
-			setPersons(response.data);
+	const getAll = () => {
+		contactService.getAll().then(contacts => {
+			setPersons(contacts);
 		});
 	};
 
-	useEffect(hook, []);
+	useEffect(() => {
+		getAll();
+	}, []);
 	console.log('render', persons.length, 'persons');
 
 	const [searchValue, setSearchValue] = useState('');
@@ -35,17 +33,38 @@ const App = () => {
 		event.preventDefault();
 		const contactObject = {
 			name: newContact.name,
-			number: newContact.number,
-			id: persons.length + 1
+			number: newContact.number
 		};
+		const found = persons.find(contact => contact.name === newContact.name);
+		if (!found) {
+			contactService.create(contactObject).then(returnedContact => {
+				setPersons(previousPersons => previousPersons.concat(returnedContact));
+			});
 
-		if (nameAlreadyExists(newContact.name)) {
-			alert(`${newContact.name} already in phonebook`);
-			return;
+			setNewContact({ name: '', number: '' });
+		} else {
+			const name = newContact.name;
+			updateContact(name, found);
 		}
+	};
 
-		setPersons(previous => previous.concat(contactObject));
-		setNewContact({ name: '', number: '' });
+	const updateContact = (name, foundContact) => {
+		const confirmation = window.confirm(
+			`${name} is already in the phonebook, replace the old number with a new one?`
+		);
+
+		if (confirmation) {
+			const changedContact = { ...foundContact, number: newContact.number };
+			contactService
+				.update(foundContact.id, changedContact)
+				.then(returnedContact => {
+					setPersons(previousPersons =>
+						previousPersons.map(person =>
+							returnedContact.id === person.id ? returnedContact : person
+						)
+					);
+				});
+		}
 	};
 
 	const handleNameChange = event => {
@@ -64,10 +83,15 @@ const App = () => {
 		}));
 	};
 
-	const nameAlreadyExists = newName =>
-		persons.some(person => {
-			return person.name === newName;
-		});
+	const handleContactDelete = (id, name) => {
+		if (window.confirm(`Delete ${name}?`)) {
+			contactService.deleteContact(id).then(() => {
+				setPersons(previousPersons => {
+					return previousPersons.filter(person => person.id !== id);
+				});
+			});
+		}
+	};
 
 	const searchTerm = searchValue.toLowerCase().trim();
 
@@ -88,7 +112,10 @@ const App = () => {
 				onNumberChange={handleNumberChange}
 				onSubmit={addPerson}
 			/>
-			<Contacts contacts={filteredContacts} />
+			<Contacts
+				contacts={filteredContacts}
+				handleDelete={handleContactDelete}
+			/>
 		</div>
 	);
 };
