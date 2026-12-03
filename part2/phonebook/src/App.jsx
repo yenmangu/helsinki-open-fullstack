@@ -3,6 +3,7 @@ import Filter from './components/Filter.jsx';
 import ContactForm from './components/ContactsForm.jsx';
 import Contacts from './components/Contacts.jsx';
 import contactService from './services/contacts.js';
+import Notification from './components/Notification';
 
 const App = () => {
 	const [persons, setPersons] = useState([]);
@@ -10,6 +11,8 @@ const App = () => {
 		name: '',
 		number: ''
 	});
+	const [message, setMessage] = useState(null);
+	const [notificationType, setType] = useState(null);
 
 	const getAll = () => {
 		contactService.getAll().then(contacts => {
@@ -37,9 +40,19 @@ const App = () => {
 		};
 		const found = persons.find(contact => contact.name === newContact.name);
 		if (!found) {
-			contactService.create(contactObject).then(returnedContact => {
-				setPersons(previousPersons => previousPersons.concat(returnedContact));
-			});
+			contactService
+				.create(contactObject)
+				.then(returnedContact => {
+					setPersons(previousPersons =>
+						previousPersons.concat(returnedContact)
+					);
+				})
+				.then(() => {
+					setNotification(`Added ${contactObject.name}`);
+				})
+				.catch(error => {
+					setError(`Error adding contact.${error ? ` ${error}` : ''}`);
+				});
 
 			setNewContact({ name: '', number: '' });
 		} else {
@@ -63,6 +76,10 @@ const App = () => {
 							returnedContact.id === person.id ? returnedContact : person
 						)
 					);
+					setNotification(`${returnedContact.name} was successfully updated.`);
+				})
+				.catch(() => {
+					setError(`Error updating ${name} - already removed from server`);
 				});
 		}
 	};
@@ -85,12 +102,31 @@ const App = () => {
 
 	const handleContactDelete = (id, name) => {
 		if (window.confirm(`Delete ${name}?`)) {
-			contactService.deleteContact(id).then(() => {
-				setPersons(previousPersons => {
-					return previousPersons.filter(person => person.id !== id);
+			contactService
+				.deleteContact(id)
+				.then(() => {
+					setPersons(previousPersons => {
+						return previousPersons.filter(person => person.id !== id);
+					});
+					setNotification(`${name} deleted from phonebook`);
+				})
+				.catch(() => {
+					setError(`Error deleting ${name} - already removed from server.`);
 				});
-			});
 		}
+	};
+
+	const setError = message => {
+		setNotification(message, true);
+	};
+
+	const setNotification = (message, error = false) => {
+		setMessage(message);
+		setType(error ? 'error' : 'success');
+		setTimeout(() => {
+			setMessage(null);
+			setType(null);
+		}, 5000);
 	};
 
 	const searchTerm = searchValue.toLowerCase().trim();
@@ -104,6 +140,7 @@ const App = () => {
 	return (
 		<div>
 			<h1>Phonebook</h1>
+			<Notification message={message} type={notificationType} />
 			<Filter searchValue={searchValue} onSearchChange={handleSearchChange} />
 			<h2>Add New Contact</h2>
 			<ContactForm
