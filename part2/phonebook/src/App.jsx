@@ -78,8 +78,11 @@ const App = () => {
 					);
 					setNotification(`${returnedContact.name} was successfully updated.`);
 				})
-				.catch(() => {
-					setError(`Error updating ${name} - already removed from server`);
+				.catch(error => {
+					if (error.status === 404) {
+						setError(`Error updating ${name} - already removed from server`);
+						getAll();
+					}
 				});
 		}
 	};
@@ -110,8 +113,13 @@ const App = () => {
 					});
 					setNotification(`${name} deleted from phonebook`);
 				})
-				.catch(() => {
-					setError(`Error deleting ${name} - already removed from server.`);
+				.catch(error => {
+					if (error.status === 404) {
+						console.log('404');
+
+						setError(`Error deleting ${name} - already removed from server`);
+						getAll();
+					}
 				});
 		}
 	};
