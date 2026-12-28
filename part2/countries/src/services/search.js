@@ -41,8 +41,6 @@ function buildSearchableList(countryList) {
  * @returns {AppCountry[]}
  */
 function searchSet(searchString, searchableCountries) {
-	console.log('In searchSet, with search term: ', searchString);
-
 	const normalisedString = searchString.trim().toLowerCase();
 
 	let found = [];

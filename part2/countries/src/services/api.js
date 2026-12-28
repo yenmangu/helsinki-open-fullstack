@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'https://studies.cs.helsinki.fi/restcountries/api/';
+const BASE_URL = import.meta.env.VITE_COUNTRIES_API;
 const ALL_PATH = 'all';
 const NAME_PATH = 'name';
 

@@ -1,9 +1,10 @@
 {
 	"compilerOptions": {
-		"checkJs": false,
+		"checkJs": true,
 		"noEmit": true,
 		"moduleResolution": "Bundler",
-		"jsx": "react-jsx"
+		"jsx": "react-jsx",
+		"types": ["vite/client"]
 	},
 	"include": ["src/**/*", "vite.config.js"]
 }
