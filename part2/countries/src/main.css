@@ -1,0 +1,8 @@
+.countries h3 {
+	display: inline;
+	margin-block: 0;
+}
+
+.countries input {
+	margin-left: 0.2rem;
+}

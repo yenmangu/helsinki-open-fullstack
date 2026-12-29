@@ -1,50 +1,40 @@
 /**
- * @typedef {object} CountryName
- * @property {string} common
- * @property {string} official
- */
-
-/**
- * @typedef {object} Country
- * @property {CountryName} name
- */
-
-/**
- * @typedef {object} AppCountry
- * @property {string} name
- * @property {string} common
- */
-
-/**
  *
- * @param {Country[]} countryList
- * @return {AppCountry[]}
+ * @param {import("../types/typedefs.js").Country[]} countryList
+ * @return {import("../types/typedefs.js").AppCountry[]}
  */
 function buildSearchableList(countryList) {
-	console.log('In the search service', countryList);
-	console.log('typeof countryList: ', typeof countryList);
-
 	/** Projection of countryList into searchable dataset */
 
-	const searchableSet = countryList.map(country => ({
-		name: country.name.official,
-		common: country.name.common
-	}));
-	console.dir(searchableSet);
+	const searchableSet = countryList.map(country => {
+		const capital = country.capital?.[0] || null;
+
+		const languages = country.languages ? Object.values(country.languages) : [];
+
+		return {
+			cca3: country.cca3,
+			name: country.name.official,
+			common: country.name.common,
+			capital: capital,
+			area: country.area,
+			languages: languages,
+			flags: country.flags
+		};
+	});
 	return searchableSet;
 }
 
 /**
  *
  * @param {string} searchString
- * @param {AppCountry[]} searchableCountries
- * @returns {AppCountry[]}
+ * @param {import("../types/typedefs.js").AppCountry[]} searchableCountries
+ * @returns {import("../types/typedefs.js").AppCountry[]}
  */
 function searchSet(searchString, searchableCountries) {
 	const normalisedString = searchString.trim().toLowerCase();
 
 	let found = [];
-	if (!searchString.length) {
+	if (!normalisedString.length) {
 		return [];
 	}
 

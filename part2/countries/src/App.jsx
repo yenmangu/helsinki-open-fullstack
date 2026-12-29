@@ -2,25 +2,19 @@
  * @typedef {import('react')} React
  */
 
-/**
- * @typedef {import('./services/search').AppCountry} AppCountry
- */
-
 import { useEffect, useState } from 'react';
 
 import apiService from './services/api';
 import searchService from './services/search';
+import { CountryResults } from './components/Countries';
 
 const App = () => {
 	// 1
 	const [searchValue, setSearchValue] = useState('');
 
-	// leaving in for now as will use later
-	// const [countryData, setCountryData] = useState(null);
-
 	// 2
 	const [searchableCountries, setSearchableCountries] = useState(
-		/** @type {AppCountry[] | null} */ (null)
+		/** @type {import('./types/typedefs').AppCountry[] | null} */ (null)
 	);
 
 	useEffect(() => {
@@ -31,7 +25,6 @@ const App = () => {
 				const searchableSet = searchService.buildSearchableList(allCountryData);
 				setSearchableCountries(searchableSet);
 			}
-			// setCountryObjects(allCountryData);
 		});
 		return () => {
 			ignore = true;
@@ -41,7 +34,7 @@ const App = () => {
 	/**
 	 *
 	 * @param {string} searchString
-	 * @returns {AppCountry[] | []}
+	 * @returns {import('./types/typedefs').AppCountry[]}
 	 */
 	const searchCountries = searchString => {
 		if (!searchableCountries) {
@@ -63,25 +56,18 @@ const App = () => {
 		setSearchValue(searchVal);
 	};
 
-	const filteredCountries = searchCountries(searchValue) || [];
-
-	// TODO: Implement partial match searching
+	const filteredCountries = searchCountries(searchValue);
 
 	return (
-		<div>
-			<p>Hello World</p>
-
+		<div className="countries">
+			<h1>Countries!</h1>
+			<h3>Find Countries</h3>
 			<input onChange={handleChange} />
 
-			{filteredCountries.map(country => (
-				<div key={country.common}></div>
-			))}
-
-			{filteredCountries ? (
-				<pre>{JSON.stringify(filteredCountries, null, 2)}</pre>
-			) : (
-				''
-			)}
+			<CountryResults
+				inputHasValue={!!searchValue.trim().length}
+				countries={filteredCountries}
+			></CountryResults>
 		</div>
 	);
 };
