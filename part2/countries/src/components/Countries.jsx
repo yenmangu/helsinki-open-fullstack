@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 /**
  *
  * @param {{languages:string[]}} param0
@@ -39,24 +41,27 @@ const Flag = ({ flags }) => {
 
 /**
  *
- * @param {{countryData: import("../types/typedefs").AppCountry}} param0
-
+ * @param {{name: string}} param0
+ * @returns
  */
-const ListCountry = ({ countryData }) => {
-	const { name } = countryData;
-	return <div className="list-country">{name}</div>;
+const CountryLabel = ({ name }) => {
+	return (
+		<div className="country-label">
+			<p>{name}</p>
+		</div>
+	);
 };
 
 /**
  *
- * @param {{countryData: import("../types/typedefs").AppCountry}} param0
+ * @param {{countryData: import("../types/typedefs").AppCountry, isShowAll: boolean}} param0
  * @returns
  */
-const FullCountry = ({ countryData }) => {
+const FullCountry = ({ countryData, isShowAll }) => {
 	const { common, capital, area, languages, flags } = countryData;
 
 	return (
-		<div className="full-country">
+		<div className={`full-country ${isShowAll ? ' in-list' : ''}`}>
 			<h2>{common}</h2>
 			<p>Capital: {capital}</p>
 			<p>Area: {area}</p>
@@ -70,10 +75,42 @@ const FullCountry = ({ countryData }) => {
 
 /**
  *
- * @param {{countries: import("../types/typedefs").AppCountry[], inputHasValue:boolean}} param0
+ * @param {{countryData: import("../types/typedefs").AppCountry}} param0
+
+ */
+const CountryListItem = ({ countryData }) => {
+	const [showFull, setShowFull] = useState(false);
+
+	const { common } = countryData;
+	/**
+	 *
+	 * @param {import("react").MouseEvent} event
+	 */
+	const onClick = event => {
+		event.preventDefault();
+		setShowFull(value => !value);
+	};
+
+	return (
+		<>
+			<div className="country-list-item">
+				<CountryLabel name={common}></CountryLabel>
+				<button onClick={onClick}>Show</button>
+			</div>
+
+			{showFull ? (
+				<FullCountry countryData={countryData} isShowAll={true}></FullCountry>
+			) : null}
+		</>
+	);
+};
+
+/**
+ *
+ * @param {{countries: import("../types/typedefs").AppCountry[], inputHasValue:boolean, className: string}} param0
  * @returns
  */
-const CountryResults = ({ countries, inputHasValue }) => {
+const CountryResults = ({ countries, inputHasValue, className }) => {
 	const matchCount = countries.length;
 
 	if (!inputHasValue) {
@@ -81,11 +118,13 @@ const CountryResults = ({ countries, inputHasValue }) => {
 	}
 
 	if (matchCount === 0) {
-		return <p>No matches found</p>;
+		return <p className={className}>No matches found</p>;
 	}
 
 	if (matchCount === 1) {
-		return <FullCountry countryData={countries[0]}></FullCountry>;
+		return (
+			<FullCountry isShowAll={false} countryData={countries[0]}></FullCountry>
+		);
 	}
 
 	if (matchCount > 10) {
@@ -93,7 +132,7 @@ const CountryResults = ({ countries, inputHasValue }) => {
 	}
 
 	return countries.map(country => (
-		<ListCountry key={country.cca3} countryData={country}></ListCountry>
+		<CountryListItem key={country.cca3} countryData={country}></CountryListItem>
 	));
 };
 

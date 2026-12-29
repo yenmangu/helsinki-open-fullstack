@@ -63,11 +63,13 @@ const App = () => {
 			<h1>Countries!</h1>
 			<h3>Find Countries</h3>
 			<input onChange={handleChange} />
-
-			<CountryResults
-				inputHasValue={!!searchValue.trim().length}
-				countries={filteredCountries}
-			></CountryResults>
+			<div className="country-results">
+				<CountryResults
+					className="country-results"
+					inputHasValue={!!searchValue.trim().length}
+					countries={filteredCountries}
+				></CountryResults>
+			</div>
 		</div>
 	);
 };
