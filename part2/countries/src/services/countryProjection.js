@@ -11,18 +11,68 @@ function buildSearchableList(countryList) {
 
 		const languages = country.languages ? Object.values(country.languages) : [];
 
-		return {
+		/**
+		 * @type {import("../types/typedefs.js").AppCoordinates | null}
+		 */
+		let appCapitalCoordinates;
+
+		if (hasValidCoords(country)) {
+			appCapitalCoordinates =
+				/** @type {import("../types/typedefs.js").CapitalInfo} */ (
+					country.capitalInfo
+				).latlng;
+		} else {
+			appCapitalCoordinates = null;
+		}
+
+		const capitalCoordinates = appCapitalCoordinates
+			? normaliseCoordinates(appCapitalCoordinates)
+			: null;
+
+		const countryCoordinates = country.latlng
+			? normaliseCoordinates(country.latlng)
+			: null;
+
+		const appCountry = {
 			cca3: country.cca3,
 			name: country.name.official,
 			common: country.name.common,
 			capital: capital,
 			area: country.area,
 			languages: languages,
-			flags: country.flags
+			flags: country.flags,
+			capitalInfo: capitalCoordinates,
+			countryCoordinates: countryCoordinates
 		};
+
+		return appCountry;
 	});
 	return searchableSet;
 }
+
+/**
+ *
+ * @param {import("../types/typedefs.js").Country} country
+ * @returns {boolean}
+ */
+const hasValidCoords = country => {
+	return (
+		Number.isFinite(country?.capitalInfo?.latlng?.[0]) &&
+		Number.isFinite(country?.capitalInfo?.latlng?.[1])
+	);
+};
+
+/**
+ *
+ * @param {import("../types/typedefs.js").AppCoordinates } coordinates
+ * @returns {import("../types/typedefs.js").NormalisedCoordinates}
+ */
+const normaliseCoordinates = coordinates => {
+	return {
+		latitude: coordinates[0],
+		longitude: coordinates[1]
+	};
+};
 
 /**
  *

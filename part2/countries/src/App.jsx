@@ -4,15 +4,13 @@
 
 import { useEffect, useState } from 'react';
 
-import apiService from './services/api';
-import searchService from './services/search';
+import { getAllCountries } from './services/api';
+import searchService from './services/countryProjection';
 import { CountryResults } from './components/Countries';
 
 const App = () => {
-	// 1
 	const [searchValue, setSearchValue] = useState('');
 
-	// 2
 	const [searchableCountries, setSearchableCountries] = useState(
 		/** @type {import('./types/typedefs').AppCountry[] | null} */ (null)
 	);
@@ -20,7 +18,7 @@ const App = () => {
 	useEffect(() => {
 		let ignore = false;
 
-		apiService.getAll().then(allCountryData => {
+		getAllCountries().then(allCountryData => {
 			if (!ignore) {
 				const searchableSet = searchService.buildSearchableList(allCountryData);
 				setSearchableCountries(searchableSet);

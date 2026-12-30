@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { WeatherView } from './WeatherView';
 
 /**
  *
@@ -58,17 +59,39 @@ const CountryLabel = ({ name }) => {
  * @returns
  */
 const FullCountry = ({ countryData, isShowAll }) => {
-	const { common, capital, area, languages, flags } = countryData;
+	const {
+		common,
+		capital,
+		area,
+		languages,
+		flags,
+		capitalInfo,
+		countryCoordinates
+	} = countryData;
+
+	let coordinatesFromCity = true;
+	let coords;
+	if (!capitalInfo) {
+		coords = countryCoordinates;
+		coordinatesFromCity = false;
+	} else {
+		coords = capitalInfo;
+	}
 
 	return (
 		<div className={`full-country ${isShowAll ? ' in-list' : ''}`}>
 			<h2>{common}</h2>
-			<p>Capital: {capital}</p>
+			<p>Capital: {capital ? capital : 'No Capital found'}</p>
 			<p>Area: {area}</p>
-
 			<h3>Languages</h3>
 			<Languages languages={languages}></Languages>
 			<Flag flags={flags}></Flag>
+			{coords ? (
+				<WeatherView
+					coords={coords}
+					locationName={coordinatesFromCity ? capital || common : common}
+				></WeatherView>
+			) : null}
 		</div>
 	);
 };
@@ -95,7 +118,7 @@ const CountryListItem = ({ countryData }) => {
 		<>
 			<div className="country-list-item">
 				<CountryLabel name={common}></CountryLabel>
-				<button onClick={onClick}>Show</button>
+				<button onClick={onClick}>{showFull ? 'Hide' : 'Show'}</button>
 			</div>
 
 			{showFull ? (
