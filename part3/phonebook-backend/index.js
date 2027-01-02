@@ -102,13 +102,12 @@ app.get('/api/persons/:id', (request, response) => {
 	const id = request.params.id;
 	const person = contacts.find(contact => contact.id === id);
 	if (person) response.json(person);
-	response.status(404).end();
+	else response.status(404).end();
 });
 
 app.delete('/api/persons/:id', (request, response) => {
 	const id = request.params.id;
 	contacts = contacts.filter(contact => contact.id !== id);
-	console.log('Contacts: ', contacts);
 
 	response.status(204).end();
 });
